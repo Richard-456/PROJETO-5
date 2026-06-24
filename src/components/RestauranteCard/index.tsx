@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import styled from 'styled-components'
 import { cores } from '../../styles'
+import { Restaurante } from '../../types'
 
 const Card = styled.div`
   background: ${cores.branco};
@@ -49,9 +50,6 @@ const CardNota = styled.span`
   font-size: 18px;
   font-weight: 700;
   color: ${cores.preto};
-  display: flex;
-  align-items: center;
-  gap: 4px;
 `
 
 const CardDescricao = styled.p`
@@ -79,36 +77,22 @@ const CardBtn = styled(Link)`
 `
 
 type Props = {
-  id: number
-  nome: string
-  categoria: string
-  nota: number
-  descricao: string
-  imagem: string
-  destaque?: boolean
+  restaurante: Restaurante
 }
 
-const RestauranteCard = ({
-  id,
-  nome,
-  categoria,
-  nota,
-  descricao,
-  imagem,
-  destaque
-}: Props) => (
+const RestauranteCard = ({ restaurante }: Props) => (
   <Card>
-    <CardImagem src={imagem} alt={nome} />
+    <CardImagem src={restaurante.capa} alt={restaurante.titulo} />
     <CardTags>
-      {destaque && <Tag>Destaque da semana</Tag>}
-      <Tag>{categoria}</Tag>
+      {restaurante.destacado && <Tag>Destaque da semana</Tag>}
+      <Tag>{restaurante.tipo}</Tag>
     </CardTags>
     <CardInfo>
-      <CardNome>{nome}</CardNome>
-      <CardNota>⭐ {nota}</CardNota>
+      <CardNome>{restaurante.titulo}</CardNome>
+      <CardNota>⭐ {restaurante.avaliacao}</CardNota>
     </CardInfo>
-    <CardDescricao>{descricao}</CardDescricao>
-    <CardBtn to={`/restaurante/${id}`}>Saiba mais</CardBtn>
+    <CardDescricao>{restaurante.descricao}</CardDescricao>
+    <CardBtn to={`/restaurante/${restaurante.id}`}>Saiba mais</CardBtn>
   </Card>
 )
 

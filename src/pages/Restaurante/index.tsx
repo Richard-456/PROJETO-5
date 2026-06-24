@@ -1,6 +1,9 @@
+import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import styled from 'styled-components'
 import { cores } from '../../styles'
+import { Restaurante as RestauranteType, ItemCardapio } from '../../types'
+import Modal from '../../components/Modal'
 
 const Hero = styled.div<{ imagem: string }>`
   height: 280px;
@@ -58,43 +61,55 @@ const CardapioGrid = styled.ul`
 `
 
 const ItemCard = styled.li`
-  background: ${cores.branco};
+  background: ${cores.cinza};
   border-radius: 8px;
   overflow: hidden;
   display: flex;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  flex-direction: column;
 `
 
 const ItemImagem = styled.img`
-  width: 120px;
-  height: 120px;
+  width: 100%;
+  height: 168px;
   object-fit: cover;
-  flex-shrink: 0;
+  display: block;
 `
 
 const ItemInfo = styled.div`
-  padding: 8px 16px;
+  padding: 8px 16px 16px;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  flex: 1;
 `
 
 const ItemNome = styled.h3`
   font-size: 14px;
   font-weight: 700;
-  color: ${cores.preto};
+  color: ${cores.branco};
 `
 
 const ItemDescricao = styled.p`
   font-size: 12px;
-  color: ${cores.cinza};
+  color: ${cores.branco};
   line-height: 18px;
+  flex: 1;
 `
 
-const ItemPreco = styled.span`
-  font-size: 14px;
+const BtnComprar = styled.button`
+  background: ${cores.vermelho};
+  color: ${cores.branco};
+  border: none;
+  border-radius: 4px;
+  padding: 8px 16px;
+  font-size: 12px;
   font-weight: 700;
-  color: ${cores.preto};
+  cursor: pointer;
+  margin-top: 8px;
+
+  &:hover {
+    opacity: 0.9;
+  }
 `
 
 const BtnVoltar = styled(Link)`
@@ -110,75 +125,32 @@ const BtnVoltar = styled(Link)`
   }
 `
 
-const restaurantes = [
-  {
-    id: 1,
-    nome: 'Hioki Sushi',
-    imagem:
-      'https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=1200&q=80',
-    cardapio: [
-      {
-        id: 1,
-        nome: 'Combo Especial',
-        descricao: '20 peças variadas de sushi e sashimi.',
-        preco: 89.9,
-        imagem:
-          'https://images.unsplash.com/photo-1617196034183-421b4040ed20?w=300&q=80'
-      },
-      {
-        id: 2,
-        nome: 'Temaki Salmão',
-        descricao: 'Temaki de salmão com cream cheese.',
-        preco: 32.9,
-        imagem:
-          'https://images.unsplash.com/photo-1559410545-0bdcd187e0a6?w=300&q=80'
-      }
-    ]
-  },
-  {
-    id: 2,
-    nome: 'La Bella Italia',
-    imagem:
-      'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=1200&q=80',
-    cardapio: [
-      {
-        id: 1,
-        nome: 'Pizza Margherita',
-        descricao: 'Molho de tomate, mussarela e manjericão fresco.',
-        preco: 49.9,
-        imagem:
-          'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=300&q=80'
-      },
-      {
-        id: 2,
-        nome: 'Spaghetti Carbonara',
-        descricao: 'Massa fresca com bacon, ovos e queijo parmesão.',
-        preco: 42.9,
-        imagem:
-          'https://images.unsplash.com/photo-1612874742237-6526221588e3?w=300&q=80'
-      }
-    ]
-  }
-]
-
 const Restaurante = () => {
   const { id } = useParams()
-  const restaurante = restaurantes.find((r) => r.id === Number(id))
+  const [restaurante, setRestaurante] = useState<RestauranteType | null>(null)
+  const [itemSelecionado, setItemSelecionado] = useState<ItemCardapio | null>(
+    null
+  )
 
-  if (!restaurante) {
-    return (
-      <Container>
-        <BtnVoltar to="/">← Voltar</BtnVoltar>
-        <p>Restaurante não encontrado.</p>
-      </Container>
-    )
-  }
+  useEffect(() => {
+    fetch(`https://api-ebac.vercel.app/api/efood/restaurantes/${id}`)
+      .then((res) => res.json())
+      .then((res) => setRestaurante(res))
+  }, [id])
+
+  if (!restaurante) return <Container>Carregando...</Container>
 
   return (
     <>
-      <Hero imagem={restaurante.imagem}>
+      {itemSelecionado && (
+        <Modal
+          item={itemSelecionado}
+          aoFechar={() => setItemSelecionado(null)}
+        />
+      )}
+      <Hero imagem={restaurante.capa}>
         <HeroContent>
-          <RestauranteNome>{restaurante.nome}</RestauranteNome>
+          <RestauranteNome>{restaurante.titulo}</RestauranteNome>
         </HeroContent>
       </Hero>
       <Container>
@@ -187,11 +159,13 @@ const Restaurante = () => {
         <CardapioGrid>
           {restaurante.cardapio.map((item) => (
             <ItemCard key={item.id}>
-              <ItemImagem src={item.imagem} alt={item.nome} />
+              <ItemImagem src={item.foto} alt={item.nome} />
               <ItemInfo>
                 <ItemNome>{item.nome}</ItemNome>
                 <ItemDescricao>{item.descricao}</ItemDescricao>
-                <ItemPreco>R$ {item.preco.toFixed(2)}</ItemPreco>
+                <BtnComprar onClick={() => setItemSelecionado(item)}>
+                  Adicionar ao carrinho
+                </BtnComprar>
               </ItemInfo>
             </ItemCard>
           ))}

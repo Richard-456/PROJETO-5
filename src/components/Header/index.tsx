@@ -26,10 +26,6 @@ const Logo = styled(Link)`
 `
 
 const Nav = styled.nav`
-  display: flex;
-  gap: 24px;
-  align-items: center;
-
   a {
     color: ${cores.vermelho};
     text-decoration: none;
